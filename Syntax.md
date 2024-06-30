@@ -1,4 +1,4 @@
-wind 语法 以S表达式为主，但是为了简洁和易于阅读, 数学运算(+ - * /)，逻辑运算(&& ||) 采用中缀表达式, 比如 (1 + 1)
+wind 语法以S表达式为主，但是为了简洁和易于阅读, =(匹配符), 数学运算(+ - * /)，逻辑运算(&& ||) 采用中缀表达式, 比如 (1 + 1)
 
 
 ## 类型
@@ -17,32 +17,18 @@ wind 语言是静态类型的, 基本类型有 bool, i8, i16, i32, i64, u8, u16,
 (var x 1)
 (var x 1'i8)
 
-// 定义常量, const 表示该变量无法被更改
-(const x 1)
-
-// 自定义类型 (类似其他语言的 struct)
-(type Point (x'i32 y'i32))
+// 定义常量, let 表示该变量无法被更改
+(let x 1)
 
 // 定义一个 bool 变量
 (var b (!true && true || false))
 ```
 
-## 赋值?
-c系 语言中，普遍使用 `=` 来表示赋值，比如 `int a = 1;`
-
-函数式语言中 则使用 (set a 1) 的方式
-
-我觉得 `=` 从语义上，更像匹配判断，用来当作赋值并不恰当和形象, 而 set 表达式则不够简洁
-
-所以 wind 采用 `<-` `->` 来进行赋值操作，`<-` 符号，形象的描述了数据的流向
-
+## 赋值? 匹配？
+wind 也许会借鉴 [Elixir 模式匹配](https://hexdocs.pm/elixir/pattern-matching.html)
 ```
-(var a 1)
-(a <- 2)    // 可以读作 2 流向 a
-
-// 需要注意的是 (a <- 2) 是有值的，即 a 本身
-// 下面的例子，等效于 a = b = c = 2
-(a <- b <- c <- 2)
+(var x 1)
+(x = 2)
 ```
 
 ## 函数 & extern & 匿名函数
@@ -66,6 +52,16 @@ c系 语言中，普遍使用 `=` 来表示赋值，比如 `int a = 1;`
 })
 ```
 
+## loop 表达式
+语法: (loop [init] test body)
+
+类似 C 语言的 while 循环, init 表达式会在循环开始时执行一次，且是可选的，init 中定义的变量也只能在 body 中使用
+
+注意: loop 表达式是 void 类型，即没有返回值
+```
+(loop (var x 0) (x < 10) (x <- x + 1))
+```
+
 ## If 表达式
 语法: (if testExpr thenExpr elseExpr)
 
@@ -81,25 +77,32 @@ c系 语言中，普遍使用 `=` 来表示赋值，比如 `int a = 1;`
 )
 ```
 
-## loop 表达式
-语法: (loop [init] test body)
+## cond 表达式
+语法: (cond
+    test1 `=>` body1
+    test2 `=>` body2
+    ...
+)
 
-类似 C 语言的 while 循环, init 表达式会在循环开始时执行一次，且是可选的，init 中定义的变量也只能在 body 中使用
+test 表达式必须是 bool 类型
 
-注意: loop 表达式是 void 类型，即没有返回值
+注意: cond 表达式 是有返回值的。相当于其他语言中的 if elseif else end 语句
 ```
-(loop (var x 0) (x < 10) (x <- x + 1))
+(var x 1)
+
+(cond
+    x == 1 => (print "x == 1")
+    x == 2 => (print "x == 2")
+    true => (print "x == ?")
+)
 ```
 
-
-## 模式匹配 (match表达式)
+## match 表达式（模式匹配）
 语法: (match what case1 `=>` body1 case2 `=>` body2 ...)
-
-case 表达式和 body 表达式是成对出现的
 
 `_` 是个特殊的 case，可以匹配任意值, wind 要求 case 覆盖所有情况
 
-注意: match 表达式 是有返回值的
+注意: match 表达式 是有返回值的。 可以看到 match 与 cond 表达式很像，但更简洁。
 ```
 (var x 1)
 
@@ -110,11 +113,21 @@ case 表达式和 body 表达式是成对出现的
 )
 ```
 
+## type 表达式
+type 用来定义自己的类型，类似于 C 的 struct
+
+```
+// 定义
+(type Point (x'i32 y'i32))
+
+// 构造
+(var p (Point {x: 1, y: 2}))
+
+// 属性访问
+(p.x)
+```
+
 ## 其他
-还有一些语法没有提及, 比如 自定义类型(struct) 的属性和方法访问, 
-
-数组的下标访问。这些应该和现代语言一致 比如 p.x, a[0]
-
 ```
 待补充...
 ```
