@@ -59,7 +59,7 @@ wind 也许会借鉴 [Elixir 模式匹配](https://hexdocs.pm/elixir/pattern-mat
 
 注意: loop 表达式是 void 类型，即没有返回值
 ```
-(loop (var x 0) (x < 10) (x <- x + 1))
+(loop (var x 0) (x < 10) (x = x + 1))
 ```
 
 ## If 表达式
