@@ -34,20 +34,14 @@ wind 也许会借鉴 [Elixir 模式匹配](https://hexdocs.pm/elixir/pattern-mat
 ## 函数 & extern & 匿名函数
 `{...}` 是一个 block 表达式，它包含一组表达式，它会返回其中最后一个表达式的值
 ```
-// 声明外部函数，无需行参名称
-(extern (printf 'u8))    // 'u8 is a ptr to u8
+// 声明外部函数
+(extern (printf fmt''u8))    // 'u8 is a ptr to u8
 
 
 // 定义一个函数
-(define (foo a'i32 b'i32)'i32 {
-    (const x (a + b))
-    (const y (a - b))
-    (x + y)
-})
-
-
-// 匿名函数(闭包 | lambda?) 类似于 define, 但是没有函数名字
-(fn (x'i32 y'i32)'i32 {
+(func (foo a'i32 b'i32)'i32 {
+    (let x (a + b))
+    (let y (a - b))
     (x + y)
 })
 ```
@@ -55,15 +49,19 @@ wind 也许会借鉴 [Elixir 模式匹配](https://hexdocs.pm/elixir/pattern-mat
 ## loop 表达式
 语法: (loop [init] test body)
 
+test 中禁止定义变量
+
 类似 C 语言的 while 循环, init 表达式会在循环开始时执行一次，且是可选的，init 中定义的变量也只能在 body 中使用
 
-注意: loop 表达式是 void 类型，即没有返回值
+注意: loop 表达式是 void 类型
 ```
 (loop (var x 0) (x < 10) (x = x + 1))
 ```
 
-## If 表达式
-语法: (if testExpr thenExpr elseExpr)
+## if 表达式
+语法: (if test then [else])
+
+else 是可选的，缺少 else 的话, if 表达式则是 void 类型
 
 注意: if 表达式是有返回值的。它相当于 C 的 (ok ? a : b)
 ```
@@ -86,7 +84,7 @@ wind 也许会借鉴 [Elixir 模式匹配](https://hexdocs.pm/elixir/pattern-mat
 
 test 表达式必须是 bool 类型
 
-注意: cond 表达式 是有返回值的。相当于其他语言中的 if elseif else end 语句
+注意: cond 表达式 是有返回值的。相当于其他语言中的 if elseif else end 语句，最后一个case 必须是 true => ...
 ```
 (var x 1)
 
@@ -97,7 +95,7 @@ test 表达式必须是 bool 类型
 )
 ```
 
-## match 表达式（模式匹配）
+## match 表达式 (暂未实现！)
 语法: (match what case1 `=>` body1 case2 `=>` body2 ...)
 
 `_` 是个特殊的 case，可以匹配任意值, wind 要求 case 覆盖所有情况
@@ -113,21 +111,31 @@ test 表达式必须是 bool 类型
 )
 ```
 
-## type 表达式
-type 用来定义自己的类型，类似于 C 的 struct
+## struct & protocol & impl
+struct 用来定义自己的类型，类似于 C 的 struct
 
 ```
-// 定义
-(type Point (x'i32 y'i32))
+(struct Point (x'i32, y'i32))
 
-// 构造
-(var p (Point {x: 1, y: 2}))
+(protocol Entity
+    (func (moveto self x'i32 y'i32))
+)
 
-// 属性访问
-(p.x)
+// self 为第一个参数, 且无需标注类型 (self 总是引用类型，即调用者自己)
+(impl Point : Entity
+    (func (moveto self x'i32 y'i32) {
+        (self.x = x)
+        (self.y = y)
+    })
+)
 ```
 
 ## 其他
 ```
-待补充...
+// 元组, 类型 tuple<i32, i32>
+(var t (1, 2))
+(var x (t.0 + t.1))
+
+// 数组, 类型 'array<i32>
+(var a [1, 2, 3])
 ```
